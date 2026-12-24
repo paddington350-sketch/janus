@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JANUS Search</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f8f9fa;
+  color: #202124;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 15px 25px;
+  border-bottom: 1px solid #ddd;
+  font-size: 14px;
+  color: #666;
+}
+main {
+  max-width: 650px;
+  margin: 100px auto 30px;
+  padding: 0 20px;
+  text-align: center;
+}
+.logo {
+  font-size: clamp(50px, 12vw, 80px);
+  font-weight: bold;
+  letter-spacing: 7px;
+  color: #253d65;
+}
+.subtitle {
+  color: #777;
+  letter-spacing: 4px;
+  margin-bottom: 35px;
+}
+.search-box {
+  display: flex;
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  background: white;
+  padding: 7px;
+  box-shadow: 0 2px 8px #00000012;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 12px;
+  font-size: 16px;
+  background: transparent;
+}
+button {
+  background: #253d65;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+button:hover { background: #395b90; }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid #4386ec;
+  outline-offset: 3px;
+}
+#results {
+  margin-top: 35px;
+  text-align: left;
+}
+.result {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid #e5e5e5;
+  margin-bottom: 15px;
+}
+.result h3 { color: #2457a6; margin: 0 0 10px; }
+.result p { line-height: 1.7; }
+.url { color: #198754; font-size: 12px; }
+.secret { color: #b42318; font-weight: bold; }
+footer {
+  text-align: center;
+  margin-top: 80px;
+  color: #999;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<header>JANUS INFORMATION NETWORK</header>
+<main>
+  <div class="logo">JANUS</div>
+  <div class="subtitle">SEARCH SYSTEM</div>
+
+  <form id="searchForm" class="search-box">
+    <input id="searchInput" type="search"
+      placeholder="キーワードを入力..." aria-label="検索キーワード">
+    <button type="submit">検索</button>
+  </form>
+
+  <section id="results" aria-live="polite"></section>
+</main>
+<footer>© JANUS Search System</footer>
+
+<script>
+const database = {
+  "研究所": [
+    {
+      title: "旧中央研究所について",
+      url: "janus.local/archive/001",
+      text: "旧中央研究所は20年前に閉鎖された。地下には現在も記録保管室が存在する。"
+    }
+  ],
+  "地下室": [
+    {
+      title: "地下施設の記録",
+      url: "janus.local/archive/002",
+      text: "地下施設へのアクセスには4桁の認証番号が必要。"
+    }
+  ],
+  "暗証番号": [
+    {
+      title: "機密資料：認証番号",
+      url: "janus.local/secret/003",
+      text: "認証番号は 0427 である。",
+      secret: true
+    }
+  ],
+  "janus": [
+    {
+      title: "JANUSについて",
+      url: "janus.local/about",
+      text: "JANUSは過去の記録を検索するために開発された情報システムである。"
+    }
+  ]
+};
+
+const form = document.getElementById("searchForm");
+const input = document.getElementById("searchInput");
+const results = document.getElementById("results");
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+  const keyword = input.value.trim().toLowerCase();
+  results.replaceChildren();
+
+  if (!keyword) {
+    results.textContent = "検索キーワードを入力してください。";
+    return;
+  }
+
+  const matches = Object.entries(database)
+    .filter(([key]) => key.toLowerCase().includes(keyword)
+      || keyword.includes(key.toLowerCase()))
+    .flatMap(([, items]) => items);
+
+  if (matches.length === 0) {
+    results.textContent =
+      "「" + keyword + "」に一致する情報は見つかりませんでした。";
+    return;
+  }
+
+  const count = document.createElement("p");
+  count.textContent = matches.length + "件の検索結果";
+  results.appendChild(count);
+
+  matches.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "result";
+
+    const url = document.createElement("div");
+    url.className = "url";
+    url.textContent = item.url;
+
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+
+    const text = document.createElement("p");
+    text.textContent = item.text;
+    if (item.secret) text.className = "secret";
+
+    card.append(url, title, text);
+    results.appendChild(card);
+  });
+});
+</script>
+</body>
+</html>
